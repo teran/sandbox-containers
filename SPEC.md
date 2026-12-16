@@ -22,7 +22,7 @@ Every image is:
 
 | Image | Directory | Runtime | Base |
 |---|---|---|---|
-| `golang` | `golang/` | Go 1.27.3 | `ubuntu:26.04` |
+| `golang` | `golang/` | Go 1.27.5 | `ubuntu:26.04` |
 | `node` | `node/` | Node.js 26.13.0 | `ubuntu:26.04` |
 
 The two images today are the **Go sandbox** (`golang/`) and the **Node sandbox**
@@ -31,15 +31,15 @@ The two images today are the **Go sandbox** (`golang/`) and the **Node sandbox**
 
 ### 2.1 The Go sandbox (`golang/`)
 
-- **Go 1.27.3** installed from the official tarball into `/usr/local/go`;
-  the environment mirrors the official `golang:1.27.3` image
+- **Go 1.27.5** installed from the official tarball into `/usr/local/go`;
+  the environment mirrors the official `golang:1.27.5` image
   (`GOTOOLCHAIN=local`, `GOROOT=/usr/local/go`, `GOPATH=/go`).
 - **Linter/quality toolset** (checksum-verified):
-  `golangci-lint 2.15.0`, `govulncheck v1.9.0`, `go-arch-lint 1.19.1`,
-  `gofumpt 0.12.0`, `gosec 2.30.0`, `gremlins 0.6.0`, `yq 4.54.1`,
-  `ripgrep 15.2.0`, `fd 10.5.0`, `mockery v3.9.0`, `go-licenses v2.0.1`,
-  `goimports v0.52.0`, `nilaway` (pseudo-version), `jq` (apt),
-  `prettier 3.9.10`, `markdownlint-cli 0.50.0`.
+  `golangci-lint 2.16.0`, `govulncheck v1.11.0`, `go-arch-lint 1.19.3`,
+  `gofumpt 0.12.0`, `gosec 2.30.0`, `gremlins 0.9.0`, `yq 4.55.1`,
+  `ripgrep 16.0.0`, `fd 10.5.2`, `mockery v3.9.2`, `go-licenses v2.0.1`,
+  `goimports v0.54.0`, `nilaway` (pseudo-version), `jq` (apt),
+  `prettier 3.10.3`, `markdownlint-cli 0.50.1`.
 - **Non-root** runtime user `1000:1000`; dedicated volumes for Go caches.
 - System packages mirroring the cgo/base requirements of the official image
   (`gcc g++ make libc6-dev pkg-config binutils-gold` on arm64, git, etc.).
@@ -129,10 +129,10 @@ where `<short-sha>` is the first 7 characters of `GITHUB_SHA` and
 
 | Tag | Example (golang / node) | Meaning | Pushed |
 |---|---|---|---|
-| `<runtime-version>` | `1.27.3` / `26.13.0` | immutable, per release | ✅ push |
-| `<runtime-version>-<short-sha>` | `1.27.3-4c8f2a1` / `26.13.0-4c8f2a1` | per commit, stable | ✅ push |
-| `<runtime-version>-<short-sha>-<timestamp>` | `1.27.3-4c8f2a1-20241014120000` / `26.13.0-4c8f2a1-20241014120000` | per build, unique | ✅ push |
-| `<runtime-version>` (PR build) | `1.27.3` / `26.13.0` | local build only | ❌ never pushed |
+| `<runtime-version>` | `1.27.5` / `26.13.0` | immutable, per release | ✅ push |
+| `<runtime-version>-<short-sha>` | `1.27.5-4c8f2a1` / `26.13.0-4c8f2a1` | per commit, stable | ✅ push |
+| `<runtime-version>-<short-sha>-<timestamp>` | `1.27.5-4c8f2a1-20241014120000` / `26.13.0-4c8f2a1-20241014120000` | per build, unique | ✅ push |
+| `<runtime-version>` (PR build) | `1.27.5` / `26.13.0` | local build only | ❌ never pushed |
 
 Pushing occurs only when `github.event_name == 'push'`.
 
@@ -156,7 +156,7 @@ Pushing occurs only when `github.event_name == 'push'`.
 │   └── workflows/
 │       └── build.yml          # CI: hadolint + build (+ push on master) — matrix golang, node
 ├── golang/
-│   ├── Dockerfile             # Go 1.27.3 sandbox (multi-stage, multi-arch)
+│   ├── Dockerfile             # Go 1.27.5 sandbox (multi-stage, multi-arch)
 │   ├── README.md              # full Go-image documentation
 │   └── .dockerignore          # keep the build context lean
 ├── node/

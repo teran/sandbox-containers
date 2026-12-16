@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 #
-# Go 1.27.3 sandbox on a VANILLA ubuntu:26.04 (Resolute Raccoon) base.
+# Go 1.27.5 sandbox on a VANILLA ubuntu:26.04 (Resolute Raccoon) base.
 # Go is installed from the official tarball https://go.dev/dl/ (dl.google.com)
-# into /usr/local/go; the environment mirrors the official golang:1.27.3 image,
+# into /usr/local/go; the environment mirrors the official golang:1.27.5 image,
 # and the linter toolset is the same as the root golang sandbox.
 #
 # Principles:
 #   * Versions and checksums are pinned as ARG at the top.
-#   * The Go tarball is fetched from https://dl.google.com/go/go1.27.3.linux-<arch>.tar.gz
+#   * The Go tarball is fetched from https://dl.google.com/go/go1.27.5.linux-<arch>.tar.gz
 #     and verified against the official sha256 (published at https://go.dev/dl/?mode=json).
 #   * Tools distributed as binary releases are downloaded from GitHub and
 #     verified by checksum before installation.
@@ -19,55 +19,55 @@
 # ============================================================================
 ARG UBUNTU_VERSION=26.04
 
-ARG GOLANG_VERSION=1.27.3
+ARG GOLANG_VERSION=1.27.5
 # Official sha256 of the Go tarballs (https://go.dev/dl/?mode=json)
-ARG GO_SHA256_AMD64=65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40
-ARG GO_SHA256_ARM64=a06e99309dbcbdca1a8ccd2282c3ee146e55930886e26b4f1193269587165f49
+ARG GO_SHA256_AMD64=174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
+ARG GO_SHA256_ARM64=6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb
 
 # Go tools (GitHub binary releases)
-ARG GOLANGCI_LINT_VERSION=2.15.0
-ARG GOARCHLINT_VERSION=1.19.1
-ARG GREMLINS_VERSION=0.6.0
+ARG GOLANGCI_LINT_VERSION=2.16.0
+ARG GOARCHLINT_VERSION=1.19.3
+ARG GREMLINS_VERSION=0.9.0
 ARG GOFUMPT_VERSION=0.12.0
 ARG GOSEC_VERSION=2.30.0
 
 # govulncheck does NOT publish binary releases -> go install (sum.golang.org)
-ARG GOVULNCHECK_VERSION=v1.9.0
+ARG GOVULNCHECK_VERSION=v1.11.0
 
 # yq / ripgrep / fd do not publish a sha256sum-compatible checksums.txt
-# (yq's `checksums` file uses a non-standard multi-hash format; rg/fd ship
-# per-asset .sha256 files) -> checksums pinned here as ARGs.
-ARG YQ_VERSION=4.54.1
-ARG YQ_SHA256_AMD64=e68a456f90c577af3fe4960184b3a3cf5c461e0348407c10f107da3a5fec8972
-ARG YQ_SHA256_ARM64=8c27f6e7476fb5acefb9352e3d30f6bc2dc93f1956eb92e8da727173fb7ec6d3
+# (yq's `checksums` file uses a non-standard multi-hash format; rg ships
+# per-asset .sha256 files, fd ships none) -> checksums pinned here as ARGs.
+ARG YQ_VERSION=4.55.1
+ARG YQ_SHA256_AMD64=9712220c831772cd6f82598900dafb30542ba525d0345d8b0b7eda5fe7bd12ee
+ARG YQ_SHA256_ARM64=8c6ab9c3986a59dc25ae18ae26218e06f8195539879057cc1455acaaf197e9c0
 
-ARG RIPGREP_VERSION=15.2.0
-# ripgrep 15.2.0 ships a musl build for amd64 and gnu+musl for arm64; we use
-# the musl (statically linked) builds for both arches.
-ARG RIPGREP_SHA256_AMD64=33e15bcf1624b25cdd2a55813a47a2f95dbe126268203e76aa6a585d1e7b149c
-ARG RIPGREP_SHA256_ARM64=800b1e7206afe799dfb5a6901f23147cfaabe0e52210538100f61e86e1740915
+ARG RIPGREP_VERSION=16.0.0
+# ripgrep 16.0.0 ships musl builds for both amd64 and arm64; we use the musl
+# (statically linked) builds for both arches.
+ARG RIPGREP_SHA256_AMD64=54268ab4643c00a290a29b0086066d64b3f56236dd805ec64629a86f9bd29fd0
+ARG RIPGREP_SHA256_ARM64=374f1886be881e8e8683d7107278f7af1b6017fda75eb97de71f5783f42b0110
 
-ARG FD_VERSION=10.5.0
-ARG FD_SHA256_AMD64=a1259cd129636efbc3fef123525c1b49e88fe5088c012630983c310e52fdfa95
-ARG FD_SHA256_ARM64=c0ee43802e3313a317c5af2f4eabd6ba13eeedd595af9775f05e18a13ac4f52c
+ARG FD_VERSION=10.5.2
+ARG FD_SHA256_AMD64=985e24041e9ef6e9a38e9e088743405dde23d7220aa96740f091862167d9ff28
+ARG FD_SHA256_ARM64=4b144f38bd7352cd4c95020b58e8e575476e60edcdf1dc5e0733e3d01efba6dd
 
 # gofumpt does not publish a checksums file -> checksums pinned here
 ARG GOFUMPT_SHA256_AMD64=3bc4fcad497439918f5f56d4987de4709a99da0a355e6bec13a7278532b01d38
 ARG GOFUMPT_SHA256_ARM64=4322f081241ab0618356aa5921a8c110e4c7acfc17175cc15dc57b2f4a4b652d
 
 # Go tools installed via `go install` (sum.golang.org verification)
-ARG MOCKERY_VERSION=v3.9.0
+ARG MOCKERY_VERSION=v3.9.2
 ARG GO_LICENSES_VERSION=v2.0.1
-ARG GOIMPORTS_VERSION=v0.52.0
+ARG GOIMPORTS_VERSION=v0.54.0
 # nilaway publishes no release tags; the version is a module pseudo-version
 # resolved through the Go module proxy (sum.golang.org).
-ARG NILAWAY_VERSION=v0.0.0-20260918162853-acb8859b9031
+ARG NILAWAY_VERSION=v0.0.0-20261213234709-e1d86f105b6d
 
 # markdownlint-cli (npm, native node from apt)
-ARG MARKDOWNLINT_CLI_VERSION=0.50.0
+ARG MARKDOWNLINT_CLI_VERSION=0.50.1
 
 # prettier (npm, native node from apt) — formats JS/TS/JSON/YAML/Markdown
-ARG PRETTIER_VERSION=3.9.10
+ARG PRETTIER_VERSION=3.10.3
 
 # ============================================================================
 # build stage: download and verify Go + tools
@@ -110,7 +110,7 @@ ENV GOROOT=/usr/local/go
 ENV PATH="/usr/local/go/bin:${PATH}"
 WORKDIR /build
 
-# --- Go 1.27.3 (official tarball, verified against official sha256) ---------
+# --- Go 1.27.5 (official tarball, verified against official sha256) ---------
 # Verification mirrors the official golang image: echo "$sha256 *<file>" | sha256sum -c -
 RUN set -eux; \
     case "${TARGETARCH}" in \
@@ -257,7 +257,7 @@ RUN set -eux; \
     rm -rf /tmp/gopath
 
 # ============================================================================
-# final stage: ubuntu:26.04 + golang:1.27.3 environment + tools
+# final stage: ubuntu:26.04 + golang:1.27.5 environment + tools
 # ============================================================================
 FROM ubuntu:${UBUNTU_VERSION} AS final
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
@@ -265,7 +265,7 @@ ARG GOLANG_VERSION
 ARG MARKDOWNLINT_CLI_VERSION
 ARG PRETTIER_VERSION
 
-# System packages, as in the official golang:1.27.3 image:
+# System packages, as in the official golang:1.27.5 image:
 #   * cgo dependencies of the golang image's final stage: g++, gcc, libc6-dev, make,
 #     pkg-config (+ binutils-gold on arm64);
 #   * the buildpack-deps:bookworm-scm base set (git, ca-certificates, curl, wget,
@@ -320,7 +320,7 @@ RUN npm install -g \
         "prettier@${PRETTIER_VERSION}" \
     && npm cache clean --force
 
-# Environment identical to the official golang:1.27.3
+# Environment identical to the official golang:1.27.5
 ENV GOLANG_VERSION=${GOLANG_VERSION}
 ENV GOTOOLCHAIN=local
 ENV GOROOT=/usr/local/go

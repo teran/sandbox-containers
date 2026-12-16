@@ -1,8 +1,8 @@
-# golang-sandbox — Go 1.27.3 sandbox on a vanilla ubuntu:26.04
+# golang-sandbox — Go 1.27.5 sandbox on a vanilla ubuntu:26.04
 
 A sandbox from the image set, built on a **vanilla `ubuntu:26.04`**
-(Resolute Raccoon, LTS): Go 1.27.3 is installed from the official tarball,
-the environment mirrors the official `golang:1.27.3` image, and the toolset
+(Resolute Raccoon, LTS): Go 1.27.5 is installed from the official tarball,
+the environment mirrors the official `golang:1.27.5` image, and the toolset
 is the same.
 
 ## Image registry
@@ -19,9 +19,9 @@ On every merge to `master` the image is built for **linux/amd64** and
 
 | Tag | Example |
 |---|---|
-| Go version | `1.27.3` |
-| Go version + commit SHA | `1.27.3-<short-sha>` |
-| Go version + commit SHA + timestamp | `1.27.3-<short-sha>-<yyyyMMddHHmmss>` |
+| Go version | `1.27.5` |
+| Go version + commit SHA | `1.27.5-<short-sha>` |
+| Go version + commit SHA + timestamp | `1.27.5-<short-sha>-<yyyyMMddHHmmss>` |
 
 The Go version tag is extracted automatically from the `Dockerfile`
 (`ARG GOLANG_VERSION=...`), so it always stays in sync with the build.
@@ -33,56 +33,56 @@ pushed, and the `Dockerfile` is linted with hadolint — see
 
 | Tool | Version | Installation | Checksum verification |
 |---|---|---|---|
-| Go (golang) | 1.27.3 | official tarball → `/usr/local/go` | ✅ official sha256 (go.dev/dl/?mode=json) |
-| golangci-lint | 2.15.0 | GitHub binary release | ✅ `sha256sum -c` against `golangci-lint-2.15.0-checksums.txt` |
-| govulncheck | v1.9.0 | `go install` (no binary releases) | ✅ via sum.golang.org |
-| go-arch-lint | 1.19.1 | GitHub binary release | ✅ `sha256sum -c` against `checksums.txt` |
+| Go (golang) | 1.27.5 | official tarball → `/usr/local/go` | ✅ official sha256 (go.dev/dl/?mode=json) |
+| golangci-lint | 2.16.0 | GitHub binary release | ✅ `sha256sum -c` against `golangci-lint-2.16.0-checksums.txt` |
+| govulncheck | v1.11.0 | `go install` (no binary releases) | ✅ via sum.golang.org |
+| go-arch-lint | 1.19.3 | GitHub binary release | ✅ `sha256sum -c` against `checksums.txt` |
 | gofumpt | 0.12.0 | GitHub binary release | ✅ pinned sha256 (no upstream checksums) |
 | gosec | 2.30.0 | GitHub binary release | ✅ `sha256sum -c` against `gosec_2.30.0_checksums.txt` |
-| gremlins | 0.6.0 | GitHub binary release | ✅ `sha256sum -c` against `checksums.txt` |
-| yq | 4.54.1 | GitHub binary release | ✅ pinned sha256 (non-standard checksums format) |
-| ripgrep (rg) | 15.2.0 | GitHub binary release (musl) | ✅ pinned sha256 (per-asset `.sha256` only) |
-| fd | 10.5.0 | GitHub binary release | ✅ pinned sha256 (per-asset `.sha256` only) |
-| mockery | v3.9.0 | `go install` (no binary releases) | ✅ via sum.golang.org |
+| gremlins | 0.9.0 | GitHub binary release | ✅ `sha256sum -c` against `checksums.txt` |
+| yq | 4.55.1 | GitHub binary release | ✅ pinned sha256 (non-standard checksums format) |
+| ripgrep (rg) | 16.0.0 | GitHub binary release (musl) | ✅ pinned sha256 (per-asset `.sha256` only) |
+| fd | 10.5.2 | GitHub binary release | ✅ pinned sha256 (per-asset `.sha256` only) |
+| mockery | v3.9.2 | `go install` (no binary releases) | ✅ via sum.golang.org |
 | go-licenses | v2.0.1 | `go install` (no binary releases) | ✅ via sum.golang.org |
-| goimports | v0.52.0 | `go install` (no binary releases) | ✅ via sum.golang.org |
-| nilaway | pseudo-version `v0.0.0-…-acb8859b9031` | `go install` (no binary releases/tags) | ✅ via sum.golang.org |
+| goimports | v0.54.0 | `go install` (no binary releases) | ✅ via sum.golang.org |
+| nilaway | pseudo-version `v0.0.0-…-e1d86f105b6d` | `go install` (no binary releases/tags) | ✅ via sum.golang.org |
 | jq | apt (universe) | apt package | ✅ apt-managed |
-| prettier | 3.9.10 | npm (native nodejs from apt) | ✅ npm integrity hashes |
-| markdownlint-cli | 0.50.0 | npm (native nodejs from apt) | ✅ npm integrity hashes |
+| prettier | 3.10.3 | npm (native nodejs from apt) | ✅ npm integrity hashes |
+| markdownlint-cli | 0.50.1 | npm (native nodejs from apt) | ✅ npm integrity hashes |
 
 Release sources:
-- Go tarball: https://go.dev/dl/go1.27.3.linux-<arch>.tar.gz (or https://dl.google.com/go/)
-- golangci-lint: https://github.com/golangci/golangci-lint/releases/tag/v2.15.0
-- govulncheck: https://github.com/golang/vuln/releases/tag/v1.9.0
-- go-arch-lint: https://github.com/fe3dback/go-arch-lint/releases/tag/v1.19.1
+- Go tarball: https://go.dev/dl/go1.27.5.linux-<arch>.tar.gz (or https://dl.google.com/go/)
+- golangci-lint: https://github.com/golangci/golangci-lint/releases/tag/v2.16.0
+- govulncheck: https://github.com/golang/vuln/releases/tag/v1.11.0
+- go-arch-lint: https://github.com/fe3dback/go-arch-lint/releases/tag/v1.19.3
 - gofumpt: https://github.com/mvdan/gofumpt/releases/tag/v0.12.0
 - gosec: https://github.com/securego/gosec/releases/tag/v2.30.0
-- gremlins: https://github.com/go-gremlins/gremlins/releases/tag/v0.6.0
-- yq: https://github.com/mikefarah/yq/releases/tag/v4.54.1
-- ripgrep: https://github.com/BurntSushi/ripgrep/releases/tag/15.2.0
-- fd: https://github.com/sharkdp/fd/releases/tag/v10.5.0
-- mockery: https://github.com/vektra/mockery/releases/tag/v3.9.0
+- gremlins: https://github.com/go-gremlins/gremlins/releases/tag/v0.9.0
+- yq: https://github.com/mikefarah/yq/releases/tag/v4.55.1
+- ripgrep: https://github.com/BurntSushi/ripgrep/releases/tag/16.0.0
+- fd: https://github.com/sharkdp/fd/releases/tag/v10.5.2
+- mockery: https://github.com/vektra/mockery/releases/tag/v3.9.2
 - go-licenses: https://github.com/google/go-licenses/releases/tag/v2.0.1
-- goimports: https://github.com/golang/tools/releases/tag/v0.52.0
+- goimports: https://github.com/golang/tools/releases/tag/v0.54.0
 - nilaway: https://github.com/uber-go/nilaway (no releases/tags; pseudo-version from module proxy)
-- markdownlint-cli: https://github.com/igorshubovych/markdownlint-cli/releases/tag/0.50.0
+- markdownlint-cli: https://github.com/igorshubovych/markdownlint-cli/releases/tag/0.50.1
 - prettier: https://www.npmjs.com/package/prettier
 
-## Official sha256 of the Go 1.27.3 tarballs
+## Official sha256 of the Go 1.27.5 tarballs
 
 | Architecture | File | sha256 |
 |---|---|---|
-| amd64 | `go1.27.3.linux-amd64.tar.gz` | `65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40` |
-| arm64 | `go1.27.3.linux-arm64.tar.gz` | `a06e99309dbcbdca1a8ccd2282c3ee146e55930886e26b4f1193269587165f49` |
+| amd64 | `go1.27.5.linux-amd64.tar.gz` | `174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91` |
+| arm64 | `go1.27.5.linux-arm64.tar.gz` | `6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb` |
 
 Source: https://go.dev/dl/?mode=json (same values as in the official
-`golang:1.27.3` Dockerfile).
+`golang:1.27.5` Dockerfile).
 
-## Environment (ENV), as in golang:1.27.3
+## Environment (ENV), as in golang:1.27.5
 
 ```dockerfile
-ENV GOLANG_VERSION=1.27.3
+ENV GOLANG_VERSION=1.27.5
 ENV GOTOOLCHAIN=local
 ENV GOROOT=/usr/local/go
 ENV GOPATH=/go
@@ -124,13 +124,13 @@ container runs (useful for recurring linters/builds):
 time (e.g. a shared module cache for the whole CI):
 ```bash
 docker run --rm -v gocache:/go/cache -v gomodcache:/go/pkg/mod \
-  -v "$PWD":/go/src/app -w /go/src/app golang-sandbox:1.27.3 \
+  -v "$PWD":/go/src/app -w /go/src/app golang-sandbox:1.27.5 \
   sh -c 'golangci-lint run ./...'
 ```
 
 ### System packages
 
-The official `golang:1.27.3` is built on `buildpack-deps:bookworm-scm`
+The official `golang:1.27.5` is built on `buildpack-deps:bookworm-scm`
 (git, ca-certificates, curl, wget, openssh-client, etc.) and additionally
 installs cgo dependencies in its final stage. On ubuntu:26.04 this maps to:
 
@@ -142,7 +142,7 @@ installs cgo dependencies in its final stage. On ubuntu:26.04 this maps to:
 
 ## How Node / markdownlint-cli is installed on ubuntu:26.04
 
-markdownlint-cli 0.50.0 requires **Node >= 22**.
+markdownlint-cli 0.50.1 requires **Node >= 22**.
 
 **Decision: native installation via apt.** Verified that Ubuntu 26.04
 (Resolute Raccoon) ships in universe:
@@ -151,7 +151,7 @@ markdownlint-cli 0.50.0 requires **Node >= 22**.
 - glibc (`libc6`) = **2.43**.
 
 So `apt-get install -y nodejs npm` is used, followed by
-`npm install -g markdownlint-cli@0.50.0`. This is a native approach with no
+`npm install -g markdownlint-cli@0.50.1`. This is a native approach with no
 glibc-compatibility issues and no third-party repositories (nodesource not
 needed).
 
@@ -165,7 +165,7 @@ redundant.)
 ## How checksum verification is implemented
 
 **Go tarball** — downloaded from
-`https://dl.google.com/go/go1.27.3.linux-<arch>.tar.gz` and verified against
+`https://dl.google.com/go/go1.27.5.linux-<arch>.tar.gz` and verified against
 the official sha256 (the same trick as in the official golang image —
 `echo "$sha256 *<file>" | sha256sum -c -`):
 
@@ -199,7 +199,7 @@ all), so `go install <path>@<pinned-version>` is used, with integrity verified
 via the Go module checksum database (`sum.golang.org`). Note the pinned
 versions are the latest *released* tags where they exist; nilaway has no
 release tags, so its pinned version is a module pseudo-version
-(`v0.0.0-20260918162853-acb8859b9031`) resolved through the Go module proxy.
+(`v0.0.0-20261213234709-e1d86f105b6d`) resolved through the Go module proxy.
 
 **jq** — installed from Ubuntu's `universe` repository via `apt`; integrity is
 managed by apt (Debian package signing).
@@ -211,24 +211,24 @@ nodejs (see the section above); integrity is verified by npm's integrity hashes.
 
 ```bash
 cd golang
-docker build -t golang-sandbox:1.27.3 .
+docker build -t golang-sandbox:1.27.5 .
 # explicit platform
-docker build --platform linux/amd64 -t golang-sandbox:1.27.3 .
-docker build --platform linux/arm64 -t golang-sandbox:1.27.3 .
+docker build --platform linux/amd64 -t golang-sandbox:1.27.5 .
+docker build --platform linux/arm64 -t golang-sandbox:1.27.5 .
 ```
 
 ## Run
 
 ```bash
-docker run --rm golang-sandbox:1.27.3 \
+docker run --rm golang-sandbox:1.27.5 \
   sh -c 'go version && golangci-lint --version && markdownlint --version'
 
 # linters on your project
-docker run --rm -v "$PWD":/go/src/app -w /go/src/app golang-sandbox:1.27.3 \
+docker run --rm -v "$PWD":/go/src/app -w /go/src/app golang-sandbox:1.27.5 \
   sh -c 'gofumpt -l . && golangci-lint run ./...'
 
 # interactive session as user (UID 1000)
-docker run --rm -it -u 1000:1000 -v "$PWD":/go/src/app -w /go/src/app golang-sandbox:1.27.3 bash
+docker run --rm -it -u 1000:1000 -v "$PWD":/go/src/app -w /go/src/app golang-sandbox:1.27.5 bash
 ```
 
 ## Conflicts / decisions

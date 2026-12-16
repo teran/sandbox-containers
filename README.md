@@ -11,7 +11,7 @@ and a linter/quality toolset). Every image is built **multi-platform**
 
 | Image | Directory | Runtime | Documentation |
 |---|---|---|---|
-| `golang` | [`golang/`](golang/) | Go 1.27.3 on `ubuntu:26.04` | [`golang/README.md`](golang/README.md) |
+| `golang` | [`golang/`](golang/) | Go 1.27.5 on `ubuntu:26.04` | [`golang/README.md`](golang/README.md) |
 | `node` | [`node/`](node/) | Node.js 26.13.0 on `ubuntu:26.04` | [`node/README.md`](node/README.md) |
 
 ### Registry
@@ -26,9 +26,9 @@ On every merge to `master` each image is pushed with three tags:
 
 | Tag | Example |
 |---|---|
-| Runtime version | `1.27.3` (golang) / `26.13.0` (node) |
-| Runtime version + commit SHA | `1.27.3-<short-sha>` / `26.13.0-<short-sha>` |
-| Runtime version + commit SHA + timestamp | `1.27.3-<short-sha>-<yyyyMMddHHmmss>` / `26.13.0-<short-sha>-<yyyyMMddHHmmss>` |
+| Runtime version | `1.27.5` (golang) / `26.13.0` (node) |
+| Runtime version + commit SHA | `1.27.5-<short-sha>` / `26.13.0-<short-sha>` |
+| Runtime version + commit SHA + timestamp | `1.27.5-<short-sha>-<yyyyMMddHHmmss>` / `26.13.0-<short-sha>-<yyyyMMddHHmmss>` |
 
 The runtime version is extracted automatically from each image's `Dockerfile`,
 so tags always stay in sync with the build.
@@ -37,12 +37,12 @@ so tags always stay in sync with the build.
 
 ```bash
 # from the repo root
-docker build -t sandbox-golang:1.27.3 -f golang/Dockerfile golang/
+docker build -t sandbox-golang:1.27.5 -f golang/Dockerfile golang/
 docker build -t sandbox-node:26.13.0 -f node/Dockerfile node/
 
 # explicit platform
-docker build --platform linux/amd64 -t sandbox-golang:1.27.3 -f golang/Dockerfile golang/
-docker build --platform linux/arm64 -t sandbox-golang:1.27.3 -f golang/Dockerfile golang/
+docker build --platform linux/amd64 -t sandbox-golang:1.27.5 -f golang/Dockerfile golang/
+docker build --platform linux/arm64 -t sandbox-golang:1.27.5 -f golang/Dockerfile golang/
 docker build --platform linux/amd64 -t sandbox-node:26.13.0 -f node/Dockerfile node/
 docker build --platform linux/arm64 -t sandbox-node:26.13.0 -f node/Dockerfile node/
 ```
@@ -50,12 +50,12 @@ docker build --platform linux/arm64 -t sandbox-node:26.13.0 -f node/Dockerfile n
 ## Run
 
 ```bash
-docker run --rm sandbox-golang:1.27.3 \
+docker run --rm sandbox-golang:1.27.5 \
   sh -c 'go version && golangci-lint --version && markdownlint --version'
 
 # run linters on your project (as user UID 1000)
 docker run --rm -u 1000:1000 -v "$PWD":/go/src/app -w /go/src/app \
-  sandbox-golang:1.27.3 sh -c 'gofumpt -l . && golangci-lint run ./...'
+  sandbox-golang:1.27.5 sh -c 'gofumpt -l . && golangci-lint run ./...'
 
 # Node: check the toolset
 docker run --rm sandbox-node:26.13.0 \
@@ -88,7 +88,7 @@ as a **matrix** over the `golang` and `node` images:
 ```
 .
 ├── .github/workflows/build.yml   # CI: lint + build (+ push on master), matrix golang, node
-├── golang/                       # Go 1.27.3 sandbox image
+├── golang/                       # Go 1.27.5 sandbox image
 │   ├── Dockerfile
 │   ├── README.md
 │   └── .dockerignore
