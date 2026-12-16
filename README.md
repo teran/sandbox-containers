@@ -13,6 +13,7 @@ and a linter/quality toolset). Every image is built **multi-platform**
 |---|---|---|---|
 | `golang` | [`golang/`](golang/) | Go 1.27.5 on `ubuntu:26.04` | [`golang/README.md`](golang/README.md) |
 | `node` | [`node/`](node/) | Node.js 26.13.0 on `ubuntu:26.04` | [`node/README.md`](node/README.md) |
+| `python` | [`python/`](python/) | Python 3.15.3 on `ubuntu:26.04` | [`python/README.md`](python/README.md) |
 
 ### Registry
 
@@ -26,9 +27,9 @@ On every merge to `master` each image is pushed with three tags:
 
 | Tag | Example |
 |---|---|
-| Runtime version | `1.27.5` (golang) / `26.13.0` (node) |
-| Runtime version + commit SHA | `1.27.5-<short-sha>` / `26.13.0-<short-sha>` |
-| Runtime version + commit SHA + timestamp | `1.27.5-<short-sha>-<yyyyMMddHHmmss>` / `26.13.0-<short-sha>-<yyyyMMddHHmmss>` |
+| Runtime version | `1.27.5` (golang) / `26.13.0` (node) / `3.15.3` (python) |
+| Runtime version + commit SHA | `1.27.5-<short-sha>` / `26.13.0-<short-sha>` / `3.15.3-<short-sha>` |
+| Runtime version + commit SHA + timestamp | `1.27.5-<short-sha>-<yyyyMMddHHmmss>` / `26.13.0-<short-sha>-<yyyyMMddHHmmss>` / `3.15.3-<short-sha>-<yyyyMMddHHmmss>` |
 
 The runtime version is extracted automatically from each image's `Dockerfile`,
 so tags always stay in sync with the build.
@@ -39,12 +40,15 @@ so tags always stay in sync with the build.
 # from the repo root
 docker build -t sandbox-golang:1.27.5 -f golang/Dockerfile golang/
 docker build -t sandbox-node:26.13.0 -f node/Dockerfile node/
+docker build -t sandbox-python:3.15.3 -f python/Dockerfile python/
 
 # explicit platform
 docker build --platform linux/amd64 -t sandbox-golang:1.27.5 -f golang/Dockerfile golang/
 docker build --platform linux/arm64 -t sandbox-golang:1.27.5 -f golang/Dockerfile golang/
 docker build --platform linux/amd64 -t sandbox-node:26.13.0 -f node/Dockerfile node/
 docker build --platform linux/arm64 -t sandbox-node:26.13.0 -f node/Dockerfile node/
+docker build --platform linux/amd64 -t sandbox-python:3.15.3 -f python/Dockerfile python/
+docker build --platform linux/arm64 -t sandbox-python:3.15.3 -f python/Dockerfile python/
 ```
 
 ## Run
@@ -64,17 +68,27 @@ docker run --rm sandbox-node:26.13.0 \
 # Node: lint + typecheck your project (as user UID 1000)
 docker run --rm -u 1000:1000 -v "$PWD":/app -w /app \
   sandbox-node:26.13.0 sh -c 'npm ci && npm run lint && tsc --noEmit'
+
+# Python: check the toolset
+docker run --rm sandbox-python:3.15.3 \
+  sh -c 'python3 --version && pip --version && uv --version && poetry --version'
+
+# Python: lint + typecheck your project (as user UID 1000)
+docker run --rm -u 1000:1000 -v "$PWD":/work -w /work \
+  sandbox-python:3.15.3 sh -c 'pip install -e . && ruff check . && mypy .'
 ```
 
-See [`golang/README.md`](golang/README.md) and
-[`node/README.md`](node/README.md) for the full contents, versions, and usage
-of each image.
+See [`golang/README.md`](golang/README.md),
+[`node/README.md`](node/README.md) and
+[`python/README.md`](python/README.md) for the full contents, versions, and
+usage of each image.
 
 ## CI
 
 GitHub Actions (`.github/workflows/build.yml`) runs on PRs and pushes to
-`master` (path-filtered to `golang/**`, `node/**` and `.github/workflows/**`),
-as a **matrix** over the `golang` and `node` images:
+`master` (path-filtered to `golang/**`, `node/**`, `python/**` and
+`.github/workflows/**`), as a **matrix** over the `golang`, `node` and `python`
+images:
 
 - **hadolint** lints each image's `Dockerfile` (fails on `error`-level findings).
 - **build** builds each image multi-platform with Buildx + QEMU:
@@ -87,12 +101,16 @@ as a **matrix** over the `golang` and `node` images:
 
 ```
 .
-├── .github/workflows/build.yml   # CI: lint + build (+ push on master), matrix golang, node
+├── .github/workflows/build.yml   # CI: lint + build (+ push on master), matrix golang, node, python
 ├── golang/                       # Go 1.27.5 sandbox image
 │   ├── Dockerfile
 │   ├── README.md
 │   └── .dockerignore
 ├── node/                         # Node.js 26.13.0 sandbox image
+│   ├── Dockerfile
+│   ├── README.md
+│   └── .dockerignore
+├── python/                       # Python 3.15.3 sandbox image
 │   ├── Dockerfile
 │   ├── README.md
 │   └── .dockerignore

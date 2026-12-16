@@ -24,10 +24,13 @@ Every image is:
 |---|---|---|---|
 | `golang` | `golang/` | Go 1.27.5 | `ubuntu:26.04` |
 | `node` | `node/` | Node.js 26.13.0 | `ubuntu:26.04` |
+| `python` | `python/` | Python 3.15.3 | `ubuntu:26.04` |
 
-The two images today are the **Go sandbox** (`golang/`) and the **Node sandbox**
-(`node/`). See [`golang/README.md`](golang/README.md) and
-[`node/README.md`](node/README.md) for their full contents and rationale.
+The three images today are the **Go sandbox** (`golang/`), the **Node sandbox**
+(`node/`), and the **Python sandbox** (`python/`). See
+[`golang/README.md`](golang/README.md),
+[`node/README.md`](node/README.md), and
+[`python/README.md`](python/README.md) for their full contents and rationale.
 
 ### 2.1 The Go sandbox (`golang/`)
 
@@ -57,6 +60,24 @@ The two images today are the **Go sandbox** (`golang/`) and the **Node sandbox**
   libatomic1 shellcheck`. `libatomic1` is required because the official Linux
   Node ≥ 25 binaries link against `libatomic`.
 - **Non-root** runtime user `1000:1000`; dedicated volumes for the npm/pnpm
+  caches.
+
+### 2.3 The Python sandbox (`python/`)
+
+- **CPython 3.15.3** compiled from the official source tarball into
+  `/usr/local` (`./configure --prefix=/usr/local`); pip bootstrapped via
+  `ensurepip` and pinned to `26.3.1`.
+- **Python toolchain** (pip-installed, PyPI-verified): `poetry 2.5.3`,
+  `mypy 2.5.0`, `black 26.12.0`, `isort 9.0.2`, `bandit 1.9.4`,
+  `pylint 4.2.0`, `flake8 7.5.0`.
+- **CLI utilities** (GitHub binary releases, pinned `sha256`): `uv 0.13.16`,
+  `ruff 0.17.7`, `yq 4.55.1`, `ripgrep 16.0.0` (musl), `fd 10.5.2`.
+- **System packages** (apt, runtime-only): `ca-certificates curl wget git
+  openssh-client jq shellcheck zlib1g libssl3t64 libffi8 libsqlite3-0
+  libreadline8t64 libbz2-1.0 liblzma5 libncursesw6 libtinfo6 libexpat1`
+  (+ `binutils-gold` on arm64). Note the t64 names (`libssl3t64`,
+  `libreadline8t64`) required by ubuntu:26.04.
+- **Non-root** runtime user `1000:1000`; dedicated volumes for the pip/uv
   caches.
 
 ## 3. Build architecture
@@ -93,8 +114,8 @@ Multi-platform builds use **Docker Buildx with QEMU** (`docker/setup-qemu-action
 
 The workflow `.github/workflows/build.yml` ("Build sandbox images") runs on
 `pull_request` and `push` to `master`, filtered by paths
-(`golang/**`, `node/**`, `.github/workflows/**`). It is a **matrix** over the
-two images (`golang` and `node`).
+(`golang/**`, `node/**`, `python/**`, `.github/workflows/**`). It is a
+**matrix** over the three images (`golang`, `node` and `python`).
 
 ### 4.1 Jobs
 
@@ -117,6 +138,8 @@ from each image's `Dockerfile` via a matrix, e.g.:
 GO_VERSION="$(grep -oP 'GOLANG_VERSION=\K[0-9.]+' golang/Dockerfile | head -n1)"
 # node image
 NODE_VERSION="$(grep -oP 'NODE_VERSION=\K[0-9.]+' node/Dockerfile | head -n1)"
+# python image
+PYTHON_VERSION="$(grep -oP 'PYTHON_VERSION=\K[0-9.]+' python/Dockerfile | head -n1)"
 ```
 
 On a **push** to `master` each image is tagged with three tags:
@@ -129,18 +152,19 @@ where `<short-sha>` is the first 7 characters of `GITHUB_SHA` and
 
 | Tag | Example (golang / node) | Meaning | Pushed |
 |---|---|---|---|
-| `<runtime-version>` | `1.27.5` / `26.13.0` | immutable, per release | ✅ push |
-| `<runtime-version>-<short-sha>` | `1.27.5-4c8f2a1` / `26.13.0-4c8f2a1` | per commit, stable | ✅ push |
-| `<runtime-version>-<short-sha>-<timestamp>` | `1.27.5-4c8f2a1-20241014120000` / `26.13.0-4c8f2a1-20241014120000` | per build, unique | ✅ push |
-| `<runtime-version>` (PR build) | `1.27.5` / `26.13.0` | local build only | ❌ never pushed |
+| `<runtime-version>` | `1.27.5` / `26.13.0` / `3.15.3` | immutable, per release | ✅ push |
+| `<runtime-version>-<short-sha>` | `1.27.5-4c8f2a1` / `26.13.0-4c8f2a1` / `3.15.3-4c8f2a1` | per commit, stable | ✅ push |
+| `<runtime-version>-<short-sha>-<timestamp>` | `1.27.5-4c8f2a1-20241014120000` / `26.13.0-4c8f2a1-20241014120000` / `3.15.3-4c8f2a1-20241014120000` | per build, unique | ✅ push |
+| `<runtime-version>` (PR build) | `1.27.5` / `26.13.0` / `3.15.3` | local build only | ❌ never pushed |
 
 Pushing occurs only when `github.event_name == 'push'`.
 
 ### 4.4 Registry & authentication
 
 - **Registry:** GitHub Container Registry (`ghcr.io`).
-- **Images:** `ghcr.io/teran/sandbox-containers/golang` and
-  `ghcr.io/teran/sandbox-containers/node`.
+- **Images:** `ghcr.io/teran/sandbox-containers/golang`,
+  `ghcr.io/teran/sandbox-containers/node` and
+  `ghcr.io/teran/sandbox-containers/python`.
 - **Login:** `docker/login-action@v3` with `registry: ghcr.io`,
   `username: ${{ github.actor }}`, `password: ${{ secrets.GITHUB_TOKEN }}`,
   performed **only** on push.
@@ -154,7 +178,7 @@ Pushing occurs only when `github.event_name == 'push'`.
 .
 ├── .github/
 │   └── workflows/
-│       └── build.yml          # CI: hadolint + build (+ push on master) — matrix golang, node
+│       └── build.yml          # CI: hadolint + build (+ push on master) — matrix golang, node, python
 ├── golang/
 │   ├── Dockerfile             # Go 1.27.5 sandbox (multi-stage, multi-arch)
 │   ├── README.md              # full Go-image documentation
@@ -162,6 +186,10 @@ Pushing occurs only when `github.event_name == 'push'`.
 ├── node/
 │   ├── Dockerfile             # Node.js 26.13.0 sandbox (multi-stage, multi-arch)
 │   ├── README.md              # full Node-image documentation
+│   └── .dockerignore          # keep the build context lean
+├── python/
+│   ├── Dockerfile             # Python 3.15.3 sandbox (multi-stage, multi-arch)
+│   ├── README.md              # full Python-image documentation
 │   └── .dockerignore          # keep the build context lean
 ├── LICENSE                    # Apache License 2.0
 ├── README.md                  # repository overview
@@ -172,9 +200,9 @@ Pushing occurs only when `github.event_name == 'push'`.
 ## 6. Adding a new sandbox image
 
 New images are added as **subdirectories** (one directory per image):
-`python/`, `rust/`, etc. The Go image (`golang/`) is the reference
-implementation, and the Node image (`node/`) is a second implemented example
-that follows the same pattern.
+`rust/`, etc. The Go image (`golang/`) is the reference
+implementation, and the Node (`node/`) and Python (`python/`) images are
+implemented examples that follow the same pattern.
 
 ### 6.1 Procedure
 
