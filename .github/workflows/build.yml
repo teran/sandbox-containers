@@ -5,6 +5,7 @@ on:
     paths:
       - 'golang/**'
       - 'node/**'
+      - 'python/**'
       - '.github/workflows/**'
   push:
     branches:
@@ -12,6 +13,7 @@ on:
     paths:
       - 'golang/**'
       - 'node/**'
+      - 'python/**'
       - '.github/workflows/**'
 
 jobs:
@@ -21,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        dir: [golang, node]
+        dir: [golang, node, python]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -42,6 +44,7 @@ jobs:
         include:
           - { dir: golang, version_arg: GOLANG_VERSION }
           - { dir: node,  version_arg: NODE_VERSION }
+          - { dir: python, version_arg: PYTHON_VERSION }
     permissions:
       contents: read
       packages: write

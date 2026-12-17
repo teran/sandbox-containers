@@ -1,0 +1,40 @@
+# Python projects (build context)
+**/venv
+**/.venv
+**/env
+**/__pycache__
+**/*.py[cod]
+**/*.pyo
+**/*.pyd
+**/.tox
+**/.nox
+**/.mypy_cache
+**/.ruff_cache
+**/.pytest_cache
+**/.hypothesis
+**/.cache
+**/build
+**/dist
+**/*.egg-info
+**/*.whl
+**/*.egg
+**/poetry.lock
+**/Pipfile.lock
+**/uv.lock
+**/.python-version
+**/.pylint.d
+
+# Git / editors
+.git
+.gitignore
+.gitlab
+.idea
+.vscode
+*.swp
+.DS_Store
+
+# Logs and artifacts
+*.log
+*.tmp
+coverage/
+htmlcov/
