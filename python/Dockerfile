@@ -174,9 +174,9 @@ RUN set -eux; \
       "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/${asset}"; \
     echo "${expected}  ${asset}" | sha256sum -c -; \
     tar -xzf "${asset}"; \
-    install -m 0755 uv /usr/local/bin/uv; \
-    install -m 0755 uvx /usr/local/bin/uvx; \
-    rm -rf "${asset}" uv uvx
+    install -m 0755 "uv-${target}-unknown-linux-gnu/uv" /usr/local/bin/uv; \
+    install -m 0755 "uv-${target}-unknown-linux-gnu/uvx" /usr/local/bin/uvx; \
+    rm -rf "${asset}" "uv-${target}-unknown-linux-gnu"
 
 # --- ruff (astral-sh/ruff) (per-asset .sha256 only -> pinned) ----------------
 RUN set -eux; \
@@ -190,8 +190,8 @@ RUN set -eux; \
       "https://github.com/astral-sh/ruff/releases/download/${RUFF_VERSION}/${asset}"; \
     echo "${expected}  ${asset}" | sha256sum -c -; \
     tar -xzf "${asset}"; \
-    install -m 0755 ruff /usr/local/bin/ruff; \
-    rm -rf "${asset}" ruff
+    install -m 0755 "ruff-${target}-unknown-linux-gnu/ruff" /usr/local/bin/ruff; \
+    rm -rf "${asset}" "ruff-${target}-unknown-linux-gnu"
 
 # --- yq (mikefarah/yq) (no sha256sum-compatible checksums file -> pinned) --
 RUN set -eux; \
